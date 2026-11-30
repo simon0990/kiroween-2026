@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Send the next shift one decision, the evidence behind it, and a clear way to respond.">
+  <meta name="theme-color" content="#111016">
+  <title>Decision Pager</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i></span>Decision Pager</div>
+      <button class="button button-new" id="open-compose" type="button"><span aria-hidden="true">+</span> New page</button>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="masthead">
+      <div>
+        <p class="eyebrow" id="context-label"><span class="dot" aria-hidden="true"></span> Synthetic incident</p>
+        <h1>Shift handoff</h1>
+        <p class="intro">One decision for the person taking over.</p>
+      </div>
+      <div class="shift">
+        <span class="eyebrow" id="shift-label">View as</span>
+        <div class="switch" role="group" aria-labelledby="shift-label">
+          <button id="role-sender" type="button" aria-pressed="false">Outgoing shift</button>
+          <button id="role-recipient" type="button" aria-pressed="true">Incoming shift</button>
+        </div>
+      </div>
+    </div>
+    <p id="notice" class="notice" hidden></p>
+    <div class="workspace">
+      <section class="pager-column" aria-labelledby="page-heading">
+        <div class="pager" id="pager">
+          <div class="pager-shell-top">
+            <span class="pager-wordmark">DECISION PAGER</span>
+            <span class="vents" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="screen-bezel">
+            <div class="screen">
+              <div class="screen-top"><span id="page-id">DP-104</span><span id="screen-state"><span class="signal" aria-hidden="true"></span> New page</span></div>
+              <h2 id="page-heading">Hold the checkout rollback until the next error-rate check.</h2>
+              <div class="screen-bottom">
+                <div><span>To</span><strong id="screen-owner">Jordan Lee</strong></div>
+                <div><span>From</span><strong id="screen-sender">Maya Chen</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="pager-shell-bottom" aria-hidden="true"><span><span class="indicator"></span></span><span class="key-dots"><i></i><i></i><i></i></span></div>
+        </div>
+        <section class="panel evidence" aria-labelledby="evidence-heading">
+          <h2 id="evidence-heading" class="eyebrow"><span class="evidence-icon" aria-hidden="true">≡</span> Evidence</h2>
+          <p id="evidence-text"></p>
+        </section>
+      </section>
+      <section class="panel controls" aria-labelledby="response-heading">
+        <div class="deadline">
+          <div class="deadline-top"><span class="eyebrow"><span class="clock-icon" aria-hidden="true"></span> Reply deadline</span><span class="countdown" id="countdown"></span></div>
+          <div class="due"><time id="due-time"></time><span id="due-date"></span></div>
+        </div>
+        <div class="response">
+          <h2 id="response-heading">Your response</h2>
+          <p id="response-description"></p>
+          <blockquote class="latest-reply" id="latest-reply" hidden></blockquote>
+          <div class="actions" id="actions"></div>
+        </div>
+        <div class="share">
+          <button class="button button-share" id="share-page" type="button"><span class="link-icon" aria-hidden="true"></span> Copy handoff link</button>
+          <p id="share-description">The link carries this page and its replies.</p>
+        </div>
+      </section>
+    </div>
+    <section class="panel history" aria-labelledby="history-heading">
+      <div class="history-header"><h2 id="history-heading">Handoff activity</h2><span class="entry-count" id="entry-count"></span></div>
+      <ol id="timeline"></ol>
+    </section>
+    <footer class="footer"><span>Decision Pager · Kiroween 2026</span><button class="plain" type="button" id="reset-demo">Reset demo</button></footer>
+  </main>
+  <div id="feedback" class="sr-only" role="status"></div>
+  <dialog id="compose-dialog" aria-labelledby="compose-heading">
+    <form id="compose-form">
+      <div class="dialog-header"><h2 id="compose-heading">New page</h2><button type="button" class="plain close" data-close="compose-dialog" aria-label="Close">×</button></div>
+      <label>Decision <span class="hint">80 characters</span><input name="decision" maxlength="80" required autofocus></label>
+      <label>Evidence <span class="hint">280 characters</span><textarea name="evidence" maxlength="280" rows="3" required></textarea></label>
+      <div class="form-row">
+        <label>From<input name="sender" maxlength="40" required></label>
+        <label>Next-shift owner<input name="owner" maxlength="40" required></label>
+      </div>
+      <label>Reply deadline<select name="minutes" required><option value="5">In 5 minutes</option><option value="15">In 15 minutes</option><option value="30">In 30 minutes</option><option value="60">In 1 hour</option></select></label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button" data-close="compose-dialog">Cancel</button><button class="button primary" type="submit">Create page</button></div>
+    </form>
+  </dialog>
+  <dialog id="reply-dialog" aria-labelledby="reply-heading">
+    <form id="reply-form">
+      <div class="dialog-header"><h2 id="reply-heading"></h2><button class="plain close" type="button" data-close="reply-dialog" aria-label="Close">×</button></div>
+      <label><span id="reply-label"></span> <span class="hint">180 characters</span><textarea name="message" maxlength="180" rows="3" required autofocus></textarea></label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button" type="button" data-close="reply-dialog">Cancel</button><button class="button primary" id="send-reply" type="submit"></button></div>
+    </form>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-heading">
+    <div class="dialog-header"><h2 id="share-heading">Handoff link</h2><button class="plain close" type="button" data-close="share-dialog" aria-label="Close">×</button></div>
+    <p id="share-result"></p>
+    <label>Snapshot URL<input type="url" readonly id="share-url"></label>
+    <p class="hint">Anyone with this link can read and reply to the snapshot. Share the updated link after each reply.</p>
+    <div class="dialog-actions"><button class="button primary" type="button" data-close="share-dialog">Done</button></div>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-heading">
+    <div class="dialog-header"><h2 id="reset-heading">Reset the demo?</h2><button class="plain close" type="button" data-close="reset-dialog" aria-label="Close">×</button></div>
+    <p>This replaces the current page in this browser with a fresh synthetic incident.</p>
+    <div class="dialog-actions"><button class="button" type="button" data-close="reset-dialog">Cancel</button><button class="button primary" type="button" id="confirm-reset">Reset demo</button></div>
+  </dialog>
+  <noscript><p class="frame">Turn on JavaScript to open Decision Pager.</p></noscript>
+</body>
+</html>

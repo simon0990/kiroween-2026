@@ -26,7 +26,9 @@ Decision Pager runs in a desktop browser with synthetic incident data and role s
 
 ### Judge testing instructions
 
-1. Open the functional app URL in a desktop browser. The demo opens on the seeded checkout handoff as incoming owner Jordan Lee.
+[Open the live Decision Pager demo](https://decision-pager-kiroween-2026.simon0990.chatgpt.site). No sign-in is required.
+
+1. Open Decision Pager in a desktop browser. The demo opens on the seeded checkout handoff as incoming owner Jordan Lee.
 2. Select **Mark as read** and check the timeline for the read timestamp. Select **Request callback** and submit “Which metric should I use for the next check?”
 3. Select **Outgoing shift** and **Send clarification**. Enter “Use the checkout error rate over the last five minutes. Roll back only if it exceeds 2%.” Select **Send clarification**.
 4. Select **Incoming shift**. Read Maya’s clarification, select **Acknowledge**, and check the final status and timeline for the acknowledgment timestamp.
@@ -38,8 +40,8 @@ Decision Pager runs in a desktop browser with synthetic incident data and role s
 
 | Field | Status |
 | --- | --- |
-| Functional app URL | Add the publicly accessible deployment URL. |
-| Public GitHub URL | Add the repository URL once published. |
+| Functional app URL | [Public deployment](https://decision-pager-kiroween-2026.simon0990.chatgpt.site). Verified in clean browser profiles. |
+| Public GitHub URL | [Public GitHub repository](https://github.com/simon0990/kiroween-2026). |
 | Public YouTube URL | Add the video URL once the video is publicly visible. |
 | How Kiro was used | Write after a verified Kiro development session. See the notes below. |
 
@@ -52,6 +54,6 @@ Decision Pager runs in a desktop browser with synthetic incident data and role s
 
 ### Final checks for the entrant
 
-- Verify the functional app URL in a clean desktop browser profile and leave testing available without charge or restriction through January 29, 2027 at 1:00 p.m. PT. Use the hosted app in the published testing instructions. [Kiroween 2026 official rules](https://kiroween.devpost.com/rules)
+- Leave the verified public app available without charge or restriction through January 29, 2027 at 1:00 p.m. PT. Use the hosted app in the published testing instructions. [Kiroween 2026 official rules](https://kiroween.devpost.com/rules)
 - Confirm the public GitHub repository contains the source, assets, setup instructions, a detectable open-source license, and the tracked root `.kiro` directory. [Kiroween 2026 submission requirements](https://kiroween.devpost.com/#requirements)
 - Verify the public YouTube link from a signed-out browser. The demo should run under three minutes and show the app working in a desktop browser. Submit the English materials before December 4, 2026 at 2:00 p.m. PST, which is December 5 at 7:00 a.m. KST. The entrant reviews and submits the final entry. [Kiroween 2026 official rules](https://kiroween.devpost.com/rules)

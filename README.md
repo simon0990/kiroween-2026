@@ -2,6 +2,8 @@
 
 Decision Pager revives the two-way pager for on-call shift changes. Maya asks Jordan to hold a checkout rollback. Jordan reads the evidence, asks for the exact error-rate metric, and acknowledges the handoff after Maya answers. One page captures the decision, evidence, incoming owner, deadline, and activity history.
 
+[Open the live demo](https://decision-pager-kiroween-2026.simon0990.chatgpt.site)
+
 ## Run locally
 
 Serve `dist/` with any static server. For example, from the repository root:

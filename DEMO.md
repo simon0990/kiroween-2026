@@ -15,7 +15,7 @@ Target runtime is 2:30. Record the working app in a desktop browser and leave a 
 
 ## Rehearsal and test route
 
-1. Open the app URL in desktop profile A. Start at the base URL and use **Reset demo** if the fixture has already been used. Select the incoming view and confirm Jordan Lee is receiving the page from Maya Chen.
+1. Open [Decision Pager](https://decision-pager-kiroween-2026.simon0990.chatgpt.site) in desktop profile A. Start at the base URL and use **Reset demo** if the fixture has already been used. Select the incoming view and confirm Jordan Lee is receiving the page from Maya Chen.
 2. Verify the fixture reads **Hold the checkout rollback until the next error-rate check.** The evidence should read “Checkout errors fell from 6.4% to 1.1% after the feature flag was disabled. At the next five-minute check, roll back only if errors exceed 2%.” Check that the owner and reply deadline appear on screen.
 3. Select **Mark as read**. Confirm the timeline records the action and the handoff still awaits an acknowledgment.
 4. Select **Request callback**. Enter **Which metric should I use for the next check?** and submit the question. Verify it appears on the page.
@@ -44,9 +44,9 @@ Decision Pager brings the two-way pager back for on-call shift changes. Maya Che
 
 The desktop browser demo uses a synthetic checkout incident. Switch roles to try the full handoff in one browser, or pass the latest handoff link between browsers.
 
-Working demo — [add public app URL]
+Working demo — https://decision-pager-kiroween-2026.simon0990.chatgpt.site
 
-Source code — [add public GitHub URL]
+Source code — https://github.com/simon0990/kiroween-2026
 
 ## Internal preparation
 

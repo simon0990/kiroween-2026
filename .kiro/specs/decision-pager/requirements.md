@@ -21,5 +21,12 @@ The incoming on-call engineer needs the decision that governs the next action at
 
 1. When the app is opened with no saved or shared page, the app shall load a synthetic checkout case and show the incoming shift.
 2. When the user refreshes the same browser, the app shall restore the active page and the selected role if local storage is enabled.
-3. When the user opens a valid handoff link, the app shall load the encoded page and direct the recipient to the shift that can act next. The app shall retain a newer local revision of the same page and reject divergent histories with an explanation.
-4. The app shall support completing the synthetic case both through role switching in one browser and by passing refreshed snapshot links between browser profiles.
+3. When the user opens a valid snapshot link, the app shall load the encoded page and select the shift that can act next. The app shall retain a newer local revision of the same page and reject divergent histories with an explanation.
+4. The app shall support completing the synthetic case both through role switching in one browser and through a live invitation opened in a second browser.
+
+## R4. Share a live handoff
+
+1. The creator shall receive an invitation that keeps working through questions, clarifications, and acknowledgment. Each link shall grant the holder a single role.
+2. Both live views shall show subsequent changes and continue to load the same handoff after a refresh.
+3. Each view shall name the person who needs to act, the action due, and who acknowledged the decision.
+4. When simultaneous actions target the same revision, the app shall accept only the first valid update and refresh stale views.

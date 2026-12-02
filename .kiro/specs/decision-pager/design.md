@@ -22,6 +22,6 @@ The page is a versioned record with immutable core details and an append-only ac
 
 ## Storage and transfer
 
-The app serves static HTML, CSS, and modules. The active page is cached in `localStorage`. Share links carry a base64url snapshot in the URL fragment. Recipients pass the most recent URL back after an action. The fragment can be read by anyone with the link, and display roles are labels in a simulation. Use synthetic details only.
+The hosted Worker serves the HTML, CSS, and modules, and stores live pages in D1. The creator and invitee use separate URLs with role-specific tokens in their fragments. The browser sends the token as an authorization header, and D1 stores its digest. Actions use the latest observed event count as a revision and commit only if that revision still matches the row. An active tab requests updates every 2.5 seconds and when it regains focus. Use synthetic details on shared pages.
 
-On import, validate the version, fields, bounds, and event order before rendering. Use text nodes for imported content. Keep a later local revision if it includes the shared history, and surface a conflict when two revisions disagree.
+The solo mode caches its active page in `localStorage`. Optional snapshot links carry a base64url copy in the fragment and support manual exchange. On import, validate the version, fields, bounds, and event order before rendering. Use text nodes for imported content. Keep a later local revision if it includes the shared history, and surface a conflict when two revisions disagree.

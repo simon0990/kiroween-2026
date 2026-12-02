@@ -100,6 +100,7 @@ h1 { font-size: clamp(2.6rem, 5vw, 4.65rem); font-weight: 780; letter-spacing: -
 .link-icon::before { left: 0; }
 .link-icon::after { right: 0; }
 .share p { font-size: .875rem; margin-top: 8px; }
+.share .snapshot-link { display: inline-block; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
 .history { margin-top: 21px; padding: 15px 20px 5px; }
 .history-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 7px; }
 .entry-count { color: var(--muted); font: 550 .875rem/1.4 var(--mono); }

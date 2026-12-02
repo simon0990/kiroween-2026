@@ -25,14 +25,15 @@
       </div>
       <div class="shift">
         <span class="eyebrow" id="shift-label">View as</span>
-        <div class="switch" role="group" aria-labelledby="shift-label">
+        <div class="switch" id="role-switch" role="group" aria-labelledby="shift-label">
           <button id="role-sender" type="button" aria-pressed="false">Outgoing shift</button>
           <button id="role-recipient" type="button" aria-pressed="true">Incoming shift</button>
         </div>
+        <strong id="live-role" hidden></strong>
       </div>
     </div>
-    <p id="notice" class="notice" hidden></p>
-    <div class="workspace">
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div class="workspace" id="workspace">
       <section class="pager-column" aria-labelledby="page-heading">
         <div class="pager" id="pager">
           <div class="pager-shell-top">
@@ -62,18 +63,19 @@
           <div class="due"><time id="due-time"></time><span id="due-date"></span></div>
         </div>
         <div class="response">
-          <h2 id="response-heading">Your response</h2>
+          <h2 id="response-heading" tabindex="-1">Your response</h2>
           <p id="response-description"></p>
           <blockquote class="latest-reply" id="latest-reply" hidden></blockquote>
           <div class="actions" id="actions"></div>
         </div>
         <div class="share">
-          <button class="button button-share" id="share-page" type="button"><span class="link-icon" aria-hidden="true"></span> Copy handoff link</button>
-          <p id="share-description">The link carries this page and its replies.</p>
+          <button class="button button-share" id="share-page" type="button"><span class="link-icon" aria-hidden="true"></span><span id="share-label">Create live link</span></button>
+          <p id="share-description"></p>
+          <button class="plain snapshot-link" id="share-snapshot" type="button">Copy snapshot instead</button>
         </div>
       </section>
     </div>
-    <section class="panel history" aria-labelledby="history-heading">
+    <section class="panel history" id="handoff-history" aria-labelledby="history-heading">
       <div class="history-header"><h2 id="history-heading">Handoff activity</h2><span class="entry-count" id="entry-count"></span></div>
       <ol id="timeline"></ol>
     </section>
@@ -105,13 +107,13 @@
   <dialog id="share-dialog" aria-labelledby="share-heading">
     <div class="dialog-header"><h2 id="share-heading">Handoff link</h2><button class="plain close" type="button" data-close="share-dialog" aria-label="Close">×</button></div>
     <p id="share-result"></p>
-    <label>Snapshot URL<input type="url" readonly id="share-url"></label>
-    <p class="hint">Anyone with this link can read and reply to the snapshot. Share the updated link after each reply.</p>
+    <label>Link<input type="url" readonly id="share-url"></label>
+    <p class="hint" id="share-hint"></p>
     <div class="dialog-actions"><button class="button primary" type="button" data-close="share-dialog">Done</button></div>
   </dialog>
   <dialog id="reset-dialog" aria-labelledby="reset-heading">
     <div class="dialog-header"><h2 id="reset-heading">Reset the demo?</h2><button class="plain close" type="button" data-close="reset-dialog" aria-label="Close">×</button></div>
-    <p>This replaces the current page in this browser with a fresh synthetic incident.</p>
+    <p>Open a fresh synthetic incident in this browser.</p>
     <div class="dialog-actions"><button class="button" type="button" data-close="reset-dialog">Cancel</button><button class="button primary" type="button" id="confirm-reset">Reset demo</button></div>
   </dialog>
   <noscript><p class="frame">Turn on JavaScript to open Decision Pager.</p></noscript>

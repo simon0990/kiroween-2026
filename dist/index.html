@@ -116,6 +116,15 @@
     <p>Open a fresh synthetic incident in this browser.</p>
     <div class="dialog-actions"><button class="button" type="button" data-close="reset-dialog">Cancel</button><button class="button primary" type="button" id="confirm-reset">Reset demo</button></div>
   </dialog>
+  <dialog id="conflict-dialog" aria-labelledby="conflict-heading">
+    <div class="dialog-header"><h2 id="conflict-heading">Compare handoff histories</h2><button class="plain close" type="button" data-close="conflict-dialog" aria-label="Close">×</button></div>
+    <p>These snapshots have different activity. Choose which version to open.</p>
+    <div class="conflict-branches">
+      <section aria-labelledby="conflict-local-heading"><h3 id="conflict-local-heading">On this device</h3><ol id="conflict-local"></ol></section>
+      <section aria-labelledby="conflict-incoming-heading"><h3 id="conflict-incoming-heading">From the link</h3><ol id="conflict-incoming"></ol></section>
+    </div>
+    <div class="dialog-actions"><button class="button primary" type="button" data-close="conflict-dialog" autofocus>Keep this device's version</button><button class="button" type="button" id="use-incoming-snapshot">Open version from link</button></div>
+  </dialog>
   <noscript><p class="frame">Turn on JavaScript to open Decision Pager.</p></noscript>
 </body>
 </html>

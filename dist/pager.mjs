@@ -249,26 +249,29 @@ export function decodePage(token) {
   return validatePage(value);
 }
 
-export function reconcilePage(local, imported) {
+export function classifyImport(local, imported) {
   const incoming = validatePage(imported);
-  if (local === null || local === undefined) {
-    return imported;
-  }
+  if (local == null) return { kind: 'compatible', page: imported };
 
   const current = validatePage(local);
-  if (current.id !== incoming.id) {
-    return imported;
-  }
+  if (current.id !== incoming.id) return { kind: 'compatible', page: imported };
+  const sameDetails = DETAIL_FIELDS.every((field) => current[field] === incoming[field]);
+  if (!sameDetails) return { kind: 'changed-details' };
 
   const sharedLength = Math.min(current.events.length, incoming.events.length);
-  const sameDetails = DETAIL_FIELDS.every((field) => current[field] === incoming[field]);
-  const sameHistory = current.events.slice(0, sharedLength).every((event, index) => {
+  const sharedPrefix = current.events.slice(0, sharedLength).every((event, index) => {
     const other = incoming.events[index];
     return event.type === other.type && event.at === other.at && event.message === other.message;
   });
-  if (!sameDetails || !sameHistory) {
+  if (!sharedPrefix) return { kind: 'conflict', local: current, incoming };
+
+  return { kind: 'compatible', page: current.events.length >= incoming.events.length ? local : imported };
+}
+
+export function reconcilePage(local, imported) {
+  const result = classifyImport(local, imported);
+  if (result.kind !== 'compatible') {
     throw new Error('This page link conflicts with the history already on this device.');
   }
-
-  return current.events.length >= incoming.events.length ? local : imported;
+  return result.page;
 }

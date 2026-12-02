@@ -1,4 +1,4 @@
-import { applyAction, createPage, decodePage, demoPage, encodePage, isOverdue, pageStatus, reconcilePage } from './pager.mjs';
+import { applyAction, classifyImport, createPage, decodePage, demoPage, encodePage, isOverdue, pageStatus } from './pager.mjs';
 
 const find = (id) => document.getElementById(id);
 const cacheKey = 'decision-pager-active';
@@ -27,6 +27,7 @@ let replyAction;
 let displayedClock;
 let live;
 let creating = false;
+let pendingConflict;
 
 function loadCached() {
   try {
@@ -35,7 +36,7 @@ function loadCached() {
   } catch {
     // The demo still works when browser storage is unavailable or invalid.
   }
-  return { page: demoPage(), role: 'recipient' };
+  return { page: freshDemo(), role: 'recipient' };
 }
 
 function remember() {
@@ -59,13 +60,18 @@ function importLink() {
   if (!location.hash.startsWith('#page=')) return;
   try {
     const imported = decodePage(location.hash.slice('#page='.length));
-    const local = reconcilePage(page, imported);
-    if (local !== page || pageStatus(imported) === pageStatus(local)) {
-      page = local;
-      const status = pageStatus(page);
-      role = ['sent', 'clarified'].includes(status) ? 'recipient' : 'sender';
+    const result = classifyImport(page, imported);
+    if (result.kind === 'changed-details') {
+      displayNotice('This snapshot changes the original handoff details. Ask for a new page.');
+    } else if (result.kind === 'conflict') {
+      pendingConflict = result.incoming;
+      find('conflict-local').replaceChildren(...activityRows(result.local));
+      find('conflict-incoming').replaceChildren(...activityRows(result.incoming));
+      find('conflict-dialog').showModal();
+    } else if (result.page !== page || pageStatus(imported) === pageStatus(page)) {
+      page = result.page;
+      role = pageStatus(page) === 'callback' ? 'sender' : 'recipient';
     }
-    displayNotice('');
   } catch (error) {
     displayNotice(error.message);
   }
@@ -102,7 +108,8 @@ function render() {
   const badge = document.createElement('span');
   badge.className = 'signal';
   badge.setAttribute('aria-hidden', 'true');
-  find('context-label').lastChild.textContent = page.id.startsWith(`${demoId}-`) ? ' Synthetic incident' : ' Handoff workspace';
+  const isDemo = page.id === demoId || page.id.startsWith(`${demoId}-`);
+  find('context-label').lastChild.textContent = isDemo ? ' Synthetic incident' : ' Handoff workspace';
   find('page-id').textContent = displayId(page.id);
   find('screen-state').replaceChildren(badge, states[status].screen);
   find('page-heading').textContent = page.decision;
@@ -170,7 +177,11 @@ function renderShare() {
 
 function renderHistory() {
   find('entry-count').textContent = `${page.events.length} ${page.events.length === 1 ? 'event' : 'events'}`;
-  find('timeline').replaceChildren(...page.events.toReversed().map((event) => {
+  find('timeline').replaceChildren(...activityRows(page));
+}
+
+function activityRows(snapshot) {
+  return snapshot.events.toReversed().map((event) => {
     const info = states[event.type];
     const row = document.createElement('li');
     row.className = 'activity';
@@ -185,7 +196,7 @@ function renderHistory() {
     title.textContent = info.title;
     const person = document.createElement('div');
     person.className = 'event-person';
-    person.textContent = info.role === 'sender' ? page.sender : page.owner;
+    person.textContent = info.role === 'sender' ? snapshot.sender : snapshot.owner;
     detail.append(title, person);
     if (event.message) {
       const text = document.createElement('p');
@@ -200,7 +211,7 @@ function renderHistory() {
     time.textContent = timeFormat.format(date);
     row.append(mark, detail, time);
     return row;
-  }));
+  });
 }
 
 function renderClock() {
@@ -424,6 +435,8 @@ async function refreshLive() {
 function loadLocation() {
   find('reply-dialog').close();
   find('send-reply').disabled = false;
+  pendingConflict = undefined;
+  find('conflict-dialog').close();
   if (location.hash.startsWith('#live=')) {
     const [, id, token] = liveHash.exec(location.hash) ?? [];
     live = { id, token };
@@ -446,7 +459,6 @@ function loadLocation() {
   if (live) ({ page, role } = loadCached());
   live = undefined;
   displayNotice('');
-  if (page.id === demoId) page = freshDemo();
   importLink();
   render();
 }
@@ -477,6 +489,17 @@ find('reply-form').addEventListener('submit', (event) => {
 });
 find('share-page').addEventListener('click', sharePage);
 find('share-snapshot').addEventListener('click', shareSnapshot);
+find('conflict-dialog').addEventListener('close', (event) => {
+  if (!event.currentTarget.open) pendingConflict = undefined;
+});
+find('use-incoming-snapshot').addEventListener('click', () => {
+  if (!pendingConflict) return;
+  page = pendingConflict;
+  find('conflict-dialog').close();
+  setRole(pageStatus(page) === 'callback' ? 'sender' : 'recipient');
+  announce('Now showing the incoming snapshot.');
+  find('response-heading').focus({ preventScroll: true });
+});
 find('reset-demo').addEventListener('click', () => find('reset-dialog').showModal());
 find('confirm-reset').addEventListener('click', () => {
   leaveLive();

@@ -27,7 +27,7 @@ An active live tab checks for updates every 2.5 seconds and refreshes on focus. 
 
 ## Try it in one browser
 
-The base app opens as Jordan Lee in **Incoming shift**. Use **Mark as read** and **Request callback**, switch to **Outgoing shift** to send the clarification, and return to **Incoming shift** to acknowledge. Role switches in this solo demo stay local to the browser. **New page** opens the composer for another synthetic handoff. **Copy snapshot instead** exports the current state as a shareable URL. Recipients exchange a fresh snapshot after each reply when using this option.
+The base app opens as Jordan Lee in **Incoming shift**. Use **Mark as read** and **Request callback**, switch to **Outgoing shift** to send the clarification, and return to **Incoming shift** to acknowledge. Role switches in this solo demo stay local to the browser. **New page** opens the composer for another synthetic handoff. **Copy snapshot instead** exports the current state as a shareable URL. Recipients exchange a fresh snapshot after each reply when using this option. If two snapshots for the same handoff contain different replies, the app shows both timelines before opening either version.
 
 ## Hackathon material
 

@@ -49,4 +49,4 @@ Source code — https://github.com/simon0990/kiroween-2026
 
 ## Internal preparation
 
-This product demo script leaves Kiro usage for the separate Devpost write-up. Once Kiro has actually been used on the project, retain a dated record of the development task, changes, and verification for that write-up. Use that evidence for any Kiro footage or claims added later.
+The separate Devpost write-up describes the snapshot recovery work with Kiro CLI. Use the [Kiro workspace evidence](.kiro/README.md) for any Kiro footage or claims added to the recording.

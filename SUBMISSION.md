@@ -34,26 +34,29 @@ Decision Pager runs in a desktop browser with synthetic incident data and requir
 4. In Jordan’s existing invite tab, wait for Maya’s answer and select **Acknowledge**. Both tabs show the completed handoff and timestamped activity.
 5. For a solo walkthrough, start from the base app URL and use the **Incoming shift** and **Outgoing shift** buttons to play both roles in one browser.
 
+### How Kiro was used
+
+I used Kiro CLI to develop recovery for snapshot links with competing activity histories. Kiro read the Decision Pager spec and code, proposed how to classify imports, drafted the comparison dialog, and wrote a regression test structure. I used the proposal to show both timelines and let the operator choose a history while preserving automatic imports for compatible versions. The integrated project passed 14 automated tests.
+
 ## Internal preparation
 
 ### Devpost fields to complete
 
 | Field | Status |
 | --- | --- |
-| Functional app URL | [Public deployment](https://decision-pager-kiroween-2026.simon0990.chatgpt.site). Verify the live handoff revision in two clean browser profiles before submission. |
+| Functional app URL | [Public deployment](https://decision-pager-kiroween-2026.simon0990.chatgpt.site). The one-invite live handoff was verified in two clean browser profiles. |
 | Public GitHub URL | [Public GitHub repository](https://github.com/simon0990/kiroween-2026). |
 | Public YouTube URL | Add the video URL once the video is publicly visible. |
-| How Kiro was used | Write after a verified Kiro development session. See the notes below. |
+| How Kiro was used | Drafted above. [Kiro workspace evidence](.kiro/README.md). |
 
 ### Kiro use and eligibility
 
-- Codex created the local `.kiro` spec and steering scaffold. An authenticated Kiro session and a Kiro model run have yet to be verified. Keep that distinction in any eventual write-up.
-- During the submission period, use an available official Kiro surface for substantive development work. The open spec task asks Kiro to design and implement a way to inspect both revisions when two handoff histories conflict, and then test that recovery path. Verify the result and save evidence of the actual prompt or task, the resulting change, and its test result. Then write the Devpost field from those records.
+- Codex created the initial MVP, spec, and steering. The authenticated Kiro CLI session on December 2 completed the snapshot recovery task described above. [Kiro workspace evidence](.kiro/README.md)
 - The rules require actual Kiro use in building a working app, and judges determine whether the use was sufficient. The project must be created during the submission period. Standard frameworks, libraries, and starter templates may be used, and other incorporated pre-existing work must be disclosed. [Kiroween 2026 official rules](https://kiroween.devpost.com/rules)
 - The official resources list Kiro access options and an optional credit request process for participants. The credit request deadline was December 1, 2026 at noon PT. Requests required a Kiro account and ID verification. [Kiroween 2026 resources](https://kiroween.devpost.com/resources)
 
 ### Final checks for the entrant
 
-- After verifying the hosted live handoff, leave the public app available without charge or restriction through January 29, 2027 at 1:00 p.m. PT. Use the hosted app in the published testing instructions. [Kiroween 2026 official rules](https://kiroween.devpost.com/rules)
+- Leave the public app available without charge or restriction through January 29, 2027 at 1:00 p.m. PT. Use the hosted app in the published testing instructions. [Kiroween 2026 official rules](https://kiroween.devpost.com/rules)
 - Confirm the public GitHub repository contains the source, assets, setup instructions, a detectable open-source license, and the tracked root `.kiro` directory. [Kiroween 2026 submission requirements](https://kiroween.devpost.com/#requirements)
 - Verify the public YouTube link from a signed-out browser. The demo should run under three minutes and show the app working in a desktop browser. Submit the English materials before December 4, 2026 at 2:00 p.m. PST, which is December 5 at 7:00 a.m. KST. The entrant reviews and submits the final entry. [Kiroween 2026 official rules](https://kiroween.devpost.com/rules)

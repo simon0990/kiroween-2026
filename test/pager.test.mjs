@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   LIMITS,
   applyAction,
+  classifyImport,
   createPage,
   decodePage,
   demoPage,
@@ -199,4 +200,19 @@ test('rejects shared IDs with changed details or divergent histories', () => {
   assert.throws(() => reconcilePage(sent, { ...sent, events: [{ type: 'sent', at: now - 1 }] }), /conflicts/u);
   assert.throws(() => reconcilePage(firstCallback, competingCallback), /conflicts/u);
   assert.throws(() => reconcilePage(firstCallback, acknowledged), /conflicts/u);
+});
+
+test('distinguishes snapshot conflicts and preserves both competing histories', () => {
+  const sent = demoPage(now);
+  const opened = read(sent);
+  const local = applyAction(opened, 'recipient', 'callback', 'Question A', now);
+  const incoming = applyAction(opened, 'recipient', 'callback', 'Question B', now);
+
+  assert.deepEqual(classifyImport(local, incoming), { kind: 'conflict', local, incoming });
+  assert.deepEqual(classifyImport(local, { ...local, owner: 'Different owner' }), { kind: 'changed-details' });
+  for (const [existing, shared] of [[null, local], [sent, local], [local, local], [local, opened]]) {
+    const result = classifyImport(existing, shared);
+    assert.equal(result.kind, 'compatible');
+    assert.equal(result.page, local);
+  }
 });

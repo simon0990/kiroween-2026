@@ -3,6 +3,6 @@ inclusion: always
 ---
 # Technical steering
 
-Use static HTML, CSS, and browser ES modules. `dist/` contains the complete app and can be served directly. Keep transitions and snapshot validation independent of the DOM. The app imports snapshots from a URL fragment. Treat that data as untrusted and render its strings as text. Preserve valid version 1 snapshots when extending behavior.
+Use HTML, CSS, and browser ES modules for the UI. The hosted Worker serves these files and the same-origin live handoff API backed by D1. Keep transitions and snapshot validation independent of the DOM. The API must enforce the sender and recipient permissions using the existing role-bound links and revision check. Preserve older live records and valid version 1 snapshots when extending behavior. Render user-provided strings as text.
 
-Use `npm test` for the state-machine and snapshot tests. Verify flow changes with a clean browser and check the keyboard path through dialogs and the role selector.
+Use `npm test` for the state machine, snapshot, and API tests. Use `npm run dev` to check changed flows in two independent browser profiles, including role permissions, dialog controls, and persistence on reload.

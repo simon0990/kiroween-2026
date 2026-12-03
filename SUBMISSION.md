@@ -18,9 +18,9 @@ A two-way pager for decisions that need a clear owner at shift change.
 
 At shift change, an on-call engineer can inherit a long incident thread and still have to figure out what decision was made, why it was made, and who is responsible for the next step. Decision Pager brings back the pager as a short, two-way handoff for that moment.
 
-The outgoing owner sends one decision, the evidence behind it, the person taking the next shift, and a reply deadline. Opening the page displays the decision. The incoming owner can mark it as read, ask a focused callback question, and explicitly acknowledge the decision. The outgoing owner answers in the same handoff. Visible timestamps show when each step happened, and an overdue indicator flags a handoff still waiting for a response past its deadline.
+The outgoing owner sends one decision, the evidence behind it, the person taking the next shift, and a reply deadline. Opening the page displays the decision. The incoming owner can mark it as read, ask a focused callback question, or place it on hold with a reason when they cannot yet take responsibility. The outgoing owner can reply to the question or record how the blocker was resolved. The handoff stays open until the incoming owner explicitly acknowledges it. The page shows who needs to act next. Visible timestamps show when each step happened, and an overdue indicator flags a handoff still waiting for a response past its deadline.
 
-In the demo, Maya Chen asks Jordan Lee to hold a checkout rollback until the next error-rate check. Jordan reads Maya’s evidence, asks which metric to use, and acknowledges the decision after Maya clarifies. Each person chooses their next action and can see when the handoff is complete.
+In the demo, Maya Chen asks Jordan Lee to hold a checkout rollback until the next error-rate check. Jordan reads Maya’s evidence and puts the handoff on hold because the checkout error dashboard is inaccessible. Maya records that Jordan now has access and requests acknowledgment. Jordan acknowledges the decision, and both browsers show that the handoff is complete.
 
 Decision Pager runs in a desktop browser with synthetic incident data and requires no sign-in. Maya creates one invitation for Jordan. After Jordan opens it in a second browser, both browsers automatically see new activity on the same handoff. A solo mode lets one person try both roles locally.
 
@@ -28,15 +28,17 @@ Decision Pager runs in a desktop browser with synthetic incident data and requir
 
 [Open Decision Pager](https://decision-pager-kiroween-2026.simon0990.chatgpt.site) in a desktop browser. No sign-in is required.
 
-1. Select **Outgoing shift** to play Maya Chen. Select **Create live link**, then open the URL from **Invite Jordan Lee** in a separate desktop browser profile. Keep Maya’s original tab open.
-2. As Jordan in the second profile, select **Mark as read**, then **Request callback**. Enter “Which metric should I use for the next check?” and select **Send question**.
-3. In Maya’s original tab, wait for **Maya Chen needs to answer**. Select **Send clarification**, enter “Use the checkout error rate over the last five minutes. Roll back only if it exceeds 2%.” Select **Send clarification** to submit.
-4. In Jordan’s existing invite tab, wait for Maya’s answer and select **Acknowledge**. Both tabs show the completed handoff and timestamped activity.
-5. For a solo walkthrough, start from the base app URL and use the **Incoming shift** and **Outgoing shift** buttons to play both roles in one browser.
+1. From the seeded checkout page, select **Outgoing shift** to play Maya Chen. Select **Create live link**, then open the URL from **Invite Jordan Lee** in a separate desktop browser profile. Keep Maya’s original tab open.
+2. As Jordan in the second profile, select **Mark as read**, then **Place on hold**. Enter “I cannot access the checkout error dashboard.” and submit. Verify the page stays open and shows Maya as the next person to act.
+3. In Maya’s original tab, wait for Jordan’s hold reason. Select **Resolve and request acknowledgment**, enter “You now have access to the checkout error dashboard.” and submit.
+4. In Jordan’s existing invite tab, wait for the resolution and select **Acknowledge**. Verify both tabs show the completed handoff and timestamped activity for the read receipt, hold, resolution, and acknowledgment.
+5. To try a callback instead, start with a fresh page. After marking it as read, use **Request callback** as Jordan and **Send clarification** as Maya before Jordan acknowledges. To play both roles locally, use **Incoming shift** and **Outgoing shift** from the base app URL.
 
 ### How Kiro was used
 
-I used Kiro CLI to develop recovery for snapshot links with competing activity histories. Kiro read the Decision Pager spec and code, proposed how to classify imports, drafted the comparison dialog, and wrote a regression test structure. I used the proposal to show both timelines and let the operator choose a history while preserving automatic imports for compatible versions. The integrated project passed 14 automated tests.
+I used Kiro CLI V3 Spec Mode to design what happens when an incoming owner cannot take over. Kiro drafted requirements and a design for a hold with a reason, a sender resolution, and a final acknowledgment by the incoming owner. Workspace steering kept the role permissions, activity history, and existing links in scope. I reviewed the design and kept one hold per page so three callback rounds still fit inside the existing snapshot size limit.
+
+Kiro implemented the hold and resolution in the shared transition model and browser UI. It added tests for old records, role permissions, and competing updates at the same revision. A Kiro Stop hook runs the suite at the end of a turn. The integrated project passed all 24 tests. We also used Kiro CLI in an earlier session to develop the comparison for snapshots with competing activity histories.
 
 ## Internal preparation
 
@@ -44,14 +46,14 @@ I used Kiro CLI to develop recovery for snapshot links with competing activity h
 
 | Field | Status |
 | --- | --- |
-| Functional app URL | [Public deployment](https://decision-pager-kiroween-2026.simon0990.chatgpt.site). The one-invite live handoff was verified in two clean browser profiles. |
+| Functional app URL | [Public deployment](https://decision-pager-kiroween-2026.simon0990.chatgpt.site). Follow the two-profile testing steps above. |
 | Public GitHub URL | [Public GitHub repository](https://github.com/simon0990/kiroween-2026). |
 | Public YouTube URL | Add the video URL once the video is publicly visible. |
 | How Kiro was used | Drafted above. [Kiro workspace evidence](.kiro/README.md). |
 
 ### Kiro use and eligibility
 
-- Codex created the initial MVP, spec, and steering. The authenticated Kiro CLI session on December 2 completed the snapshot recovery task described above. [Kiro workspace evidence](.kiro/README.md)
+- Codex created the initial MVP, spec, and steering. The authenticated Kiro CLI sessions on December 2 and 3 developed snapshot recovery and the hold and resolution flow described above. [Kiro workspace evidence](.kiro/README.md)
 - The rules require actual Kiro use in building a working app, and judges determine whether the use was sufficient. The project must be created during the submission period. Standard frameworks, libraries, and starter templates may be used, and other incorporated pre-existing work must be disclosed. [Kiroween 2026 official rules](https://kiroween.devpost.com/rules)
 - The official resources list Kiro access options and an optional credit request process for participants. The credit request deadline was December 1, 2026 at noon PT. Requests required a Kiro account and ID verification. [Kiroween 2026 resources](https://kiroween.devpost.com/resources)
 

@@ -10,13 +10,23 @@ const states = {
   read: { screen: 'Read', title: 'Page read', mark: '○', role: 'recipient' },
   callback: { screen: 'Callback requested', title: 'Callback requested', mark: '?', role: 'recipient' },
   clarified: { screen: 'Clarification received', title: 'Clarification sent', mark: '↵', role: 'sender' },
+  held: { screen: 'On hold', title: 'Placed on hold', mark: '‖', role: 'recipient' },
+  resolved: { screen: 'Hold resolved', title: 'Hold resolved', mark: '↺', role: 'sender' },
   acknowledged: { screen: 'Acknowledged', title: 'Handoff acknowledged', mark: '✓', role: 'recipient' },
 };
 const actionLabels = {
   read: 'Mark as read',
   callback: 'Request callback',
   clarified: 'Send clarification',
+  held: 'Place on hold',
+  resolved: 'Resolve and request acknowledgment',
   acknowledged: 'Acknowledge',
+};
+const replyActions = {
+  callback: ['Your question', 'Send question'],
+  clarified: ['Your clarification', 'Send clarification'],
+  held: ['Hold reason', 'Place on hold'],
+  resolved: ['Resolution note', 'Resolve and request acknowledgment'],
 };
 const timeFormat = new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const shortDate = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZoneName: 'short' });
@@ -70,7 +80,7 @@ function importLink() {
       find('conflict-dialog').showModal();
     } else if (result.page !== page || pageStatus(imported) === pageStatus(page)) {
       page = result.page;
-      role = pageStatus(page) === 'callback' ? 'sender' : 'recipient';
+      role = defaultRole(pageStatus(page));
     }
   } catch (error) {
     displayNotice(error.message);
@@ -78,17 +88,23 @@ function importLink() {
   history.replaceState(null, '', location.pathname + location.search);
 }
 
+function defaultRole(status) {
+  return status === 'callback' || status === 'held' ? 'sender' : 'recipient';
+}
+
 function responseCopy(status) {
-  const actor = status === 'callback' ? page.sender : page.owner;
+  const nextRole = defaultRole(status);
+  const actor = nextRole === 'sender' ? page.sender : page.owner;
   const guidance = {
     sent: [`${actor} needs to read this page`, 'Mark it as read to start the handoff.'],
-    read: [`${actor} needs to acknowledge`, 'Acknowledge the decision or ask a question.'],
+    read: [`${actor} needs to acknowledge`, 'Acknowledge the decision, ask a question or place it on hold.'],
     callback: [`${actor} needs to answer`, 'Reply to the question below.'],
     clarified: [`${actor} needs to acknowledge`, 'Review the answer before accepting the decision.'],
+    held: [`${actor} needs to resolve the hold`, 'Resolve the hold and request acknowledgment again.'],
+    resolved: [`${actor} needs to acknowledge`, 'Review the resolution before accepting the decision.'],
     acknowledged: [`${actor} acknowledged`, 'This handoff is complete.'],
   };
   const [heading, instruction] = guidance[status];
-  const nextRole = status === 'callback' ? 'sender' : 'recipient';
   return [heading, status === 'acknowledged' || role === nextRole ? instruction : `Waiting for ${actor}.`];
 }
 
@@ -143,10 +159,12 @@ function displayId(id) {
 function renderActions(status) {
   let actions = [];
   if (role === 'sender' && status === 'callback') actions = ['clarified'];
+  if (role === 'sender' && status === 'held') actions = ['resolved'];
   if (role === 'recipient' && status === 'sent') actions = ['read'];
-  if (role === 'recipient' && ['read', 'clarified'].includes(status)) {
+  if (role === 'recipient' && ['read', 'clarified', 'resolved'].includes(status)) {
     actions = ['acknowledged'];
     if (page.events.filter(({ type }) => type === 'callback').length < 3) actions.push('callback');
+    if (status !== 'resolved' && !page.events.some(({ type }) => type === 'held')) actions.push('held');
   }
   find('actions').replaceChildren(...actions.map((action, index) => {
     const button = document.createElement('button');
@@ -155,7 +173,7 @@ function renderActions(status) {
     button.textContent = actionLabels[action];
     button.disabled = creating || Boolean(live?.writing);
     button.addEventListener('click', () => {
-      if (['callback', 'clarified'].includes(action)) openReply(action);
+      if (action in replyActions) openReply(action);
       else commitAction(action);
     });
     return button;
@@ -248,8 +266,9 @@ function openReply(action) {
   form.reset();
   showFormError(form, '');
   find('reply-heading').textContent = actionLabels[action];
-  find('reply-label').textContent = action === 'callback' ? 'Your question' : 'Your clarification';
-  find('send-reply').textContent = action === 'callback' ? 'Send question' : 'Send clarification';
+  const [label, send] = replyActions[action];
+  find('reply-label').textContent = label;
+  find('send-reply').textContent = send;
   find('reply-dialog').showModal();
 }
 
@@ -496,7 +515,7 @@ find('use-incoming-snapshot').addEventListener('click', () => {
   if (!pendingConflict) return;
   page = pendingConflict;
   find('conflict-dialog').close();
-  setRole(pageStatus(page) === 'callback' ? 'sender' : 'recipient');
+  setRole(defaultRole(pageStatus(page)));
   announce('Now showing the incoming snapshot.');
   find('response-heading').focus({ preventScroll: true });
 });

@@ -6,9 +6,10 @@ export const LIMITS = Object.freeze({
   message: 180,
 });
 
-const VERSION = 1;
+const LEGACY_VERSION = 1;
+const HOLD_VERSION = 2;
 const MAX_CALLBACKS = 3;
-const MAX_EVENTS = 3 + 2 * MAX_CALLBACKS;
+const MAX_EVENTS = 3 + 2 * MAX_CALLBACKS + 2;
 const MAX_TOKEN_LENGTH = 16_384;
 const MAX_DATE = 8_640_000_000_000_000;
 const DETAIL_FIELDS = ['decision', 'evidence', 'owner', 'sender', 'dueAt'];
@@ -20,12 +21,16 @@ const ACTION_ROLES = new Map([
   ['callback', 'recipient'],
   ['clarified', 'sender'],
   ['acknowledged', 'recipient'],
+  ['held', 'recipient'],
+  ['resolved', 'sender'],
 ]);
 const NEXT_EVENTS = new Map([
   ['sent', ['read']],
-  ['read', ['callback', 'acknowledged']],
+  ['read', ['callback', 'acknowledged', 'held']],
   ['callback', ['clarified']],
-  ['clarified', ['callback', 'acknowledged']],
+  ['clarified', ['callback', 'acknowledged', 'held']],
+  ['held', ['resolved']],
+  ['resolved', ['callback', 'acknowledged']],
   ['acknowledged', []],
 ]);
 
@@ -112,7 +117,15 @@ function pageDetails(fields, sentAt, mustBeTrimmed = false) {
 }
 
 function isMessageEvent(type) {
-  return type === 'callback' || type === 'clarified';
+  return type === 'callback' || type === 'clarified' || type === 'held' || type === 'resolved';
+}
+
+function hasHold(events) {
+  return events.some(({ type }) => type === 'held');
+}
+
+function versionOf(events) {
+  return hasHold(events) ? HOLD_VERSION : LEGACY_VERSION;
 }
 
 function validateTransition(events, event) {
@@ -122,6 +135,9 @@ function validateTransition(events, event) {
   }
   if (event.at < previous.at) {
     throw new Error('The action time must be at or after the previous action.');
+  }
+  if (event.type === 'held' && hasHold(events)) {
+    throw new Error('This page allows only one hold.');
   }
   if (event.type === 'callback' && events.filter(({ type }) => type === 'callback').length >= MAX_CALLBACKS) {
     throw new Error('This page has reached its three-callback limit.');
@@ -161,19 +177,22 @@ function validateEvents(value) {
 
 function validatePage(value) {
   const fields = readFields(descriptorsOf(value), PAGE_FIELDS, 'The page data is invalid.');
-  if (fields.version !== VERSION) {
+  if (fields.version !== LEGACY_VERSION && fields.version !== HOLD_VERSION) {
     throw new Error('This version of the page is unsupported.');
   }
 
   const id = validId(fields.id);
   const events = validateEvents(fields.events);
-  return { version: VERSION, id, ...pageDetails(fields, events[0].at, true), events };
+  if (fields.version !== versionOf(events)) {
+    throw new Error('The page version does not match its history.');
+  }
+  return { version: fields.version, id, ...pageDetails(fields, events[0].at, true), events };
 }
 
 export function createPage(data, now = Date.now(), id = globalThis.crypto.randomUUID()) {
   const fields = readFields(descriptorsOf(data), DETAIL_FIELDS, 'Fill in the page details.', false);
   const at = validTime(now, 'The send time is invalid.');
-  return { version: VERSION, id: validId(id), ...pageDetails(fields, at), events: [{ type: 'sent', at }] };
+  return { version: LEGACY_VERSION, id: validId(id), ...pageDetails(fields, at), events: [{ type: 'sent', at }] };
 }
 
 export function demoPage(now = Date.now()) {
@@ -206,7 +225,8 @@ export function applyAction(page, role, type, message = '', now = Date.now()) {
     throw new Error('This action does not take a message.');
   }
 
-  return { ...current, events: [...current.events, event] };
+  const events = [...current.events, event];
+  return { ...current, version: versionOf(events), events };
 }
 
 export function isOverdue(page, now = Date.now()) {
@@ -222,7 +242,11 @@ function base64url(binary) {
 export function encodePage(page) {
   const json = JSON.stringify(validatePage(page));
   const bytes = new TextEncoder().encode(json);
-  return base64url(String.fromCharCode(...bytes));
+  const token = base64url(String.fromCharCode(...bytes));
+  if (token.length > MAX_TOKEN_LENGTH) {
+    throw new Error('This page is too large to share.');
+  }
+  return token;
 }
 
 export function decodePage(token) {

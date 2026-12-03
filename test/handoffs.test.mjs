@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { demoPage, encodePage } from '../dist/pager.mjs';
+import { applyAction, demoPage, encodePage } from '../dist/pager.mjs';
 import { handleHandoffs } from '../server/handoffs.mjs';
 
 const origin = 'https://pager.example';
@@ -145,4 +145,143 @@ test('accepts only one concurrent update and rejects retries made with the old r
   const latest = (await get(id, recipient)).data.page;
   assert.equal(latest.events.length, 2);
   assert.equal(latest.events.at(-1).type, 'read');
+});
+
+const at = Date.UTC(2026, 10, 30, 4);
+const readPage = applyAction(page, 'recipient', 'read', '', at);
+const digest = (value) => createHash('sha256').update(value).digest('hex');
+const rowOf = (sqlite, id) => sqlite.prepare('SELECT page_json, revision FROM handoffs WHERE id = ?').get(id);
+
+async function createRead(ctx) {
+  const { status, data } = await ctx.request(collection, { body: { snapshot: encodePage(readPage), role: 'sender' } });
+  assert.equal(status, 201);
+  return { id: data.id, sender: data.token, recipient: data.inviteToken };
+}
+
+test('shares a hold and its resolution with role permissions and an unchanged record on rejection', async (t) => {
+  const ctx = setup(t);
+  const { sqlite, get, action } = ctx;
+  const { id, sender, recipient } = await createRead(ctx);
+  const hold = { type: 'held', message: ' Dashboard unavailable. ', revision: 2 };
+
+  const before = rowOf(sqlite, id);
+  assert.equal((await action(id, sender, hold)).status, 400);
+  assert.equal((await action(id, recipient, { ...hold, revision: 1 })).status, 409);
+  assert.equal((await action(id, '0'.repeat(64), hold)).status, 404);
+  assert.equal((await action(id, recipient, { ...hold, message: ' ' })).status, 400);
+  assert.equal((await action(id, recipient, { ...hold, message: 'x'.repeat(181) })).status, 400);
+  assert.deepEqual(rowOf(sqlite, id), before);
+
+  const held = await action(id, recipient, hold);
+  assert.equal(held.status, 200);
+  assert.equal(held.data.role, 'recipient');
+  assert.equal(held.data.page.version, 2);
+  assert.deepEqual(held.data.page.events.at(-1), { type: 'held', at: held.data.page.events.at(-1).at, message: 'Dashboard unavailable.' });
+  assert.equal(rowOf(sqlite, id).revision, 3);
+
+  const stored = rowOf(sqlite, id);
+  assert.equal((await action(id, recipient, { type: 'resolved', message: 'Fixed.', revision: 3 })).status, 400);
+  assert.equal((await action(id, recipient, { type: 'acknowledged', revision: 3 })).status, 400);
+  assert.equal((await action(id, sender, { type: 'resolved', message: 'Fixed.', revision: 2 })).status, 409);
+  assert.equal((await action(id, sender, { type: 'resolved', message: '', revision: 3 })).status, 400);
+  assert.deepEqual(rowOf(sqlite, id), stored);
+
+  const resolved = await action(id, sender, { type: 'resolved', message: 'Dashboard restored.', revision: 3 });
+  assert.equal(resolved.status, 200);
+  assert.equal(resolved.data.role, 'sender');
+  assert.equal(rowOf(sqlite, id).revision, 4);
+  assert.equal((await action(id, recipient, { type: 'held', message: 'Again', revision: 4 })).status, 400);
+
+  const [forSender, forRecipient] = [await get(id, sender), await get(id, recipient)];
+  assert.deepEqual(forSender.data.page, resolved.data.page);
+  assert.deepEqual(forRecipient.data.page, resolved.data.page);
+  assert.deepEqual(forRecipient.data.page.events.slice(-2).map(({ type }) => type), ['held', 'resolved']);
+  assert.equal((await action(id, recipient, { type: 'acknowledged', revision: 4 })).status, 200);
+  assert.equal(rowOf(sqlite, id).revision, 5);
+});
+
+test('rejects a second hold through the API', async (t) => {
+  const ctx = setup(t);
+  const { action } = ctx;
+  const { id, sender, recipient } = await createRead(ctx);
+  await action(id, recipient, { type: 'held', message: 'Blocked.', revision: 2 });
+  await action(id, sender, { type: 'resolved', message: 'Fixed.', revision: 3 });
+  await action(id, recipient, { type: 'callback', message: 'Which?', revision: 4 });
+  await action(id, sender, { type: 'clarified', message: 'This.', revision: 5 });
+  const second = await action(id, recipient, { type: 'held', message: 'Again.', revision: 6 });
+  assert.equal(second.status, 400);
+  assert.match(second.data.error, /one hold/u);
+});
+
+test('commits only one of a concurrent hold and callback, and rejects the stale one', async (t) => {
+  for (const order of [['held', 'callback'], ['callback', 'held']]) {
+    let reads = 0;
+    let release;
+    const bothRead = new Promise((resolve) => { release = resolve; });
+    const ctx = setup(t, async () => {
+      reads += 1;
+      if (reads === 2) release();
+      await bothRead;
+    });
+    const { sqlite, action, get } = ctx;
+    const created = await ctx.request(collection, { body: { snapshot: encodePage(readPage), role: 'sender' } });
+    const { id, inviteToken: recipient } = created.data;
+    reads = 0;
+    const results = await Promise.all(order.map((type) => action(id, recipient, { type, message: `Reason ${type}`, revision: 2 })));
+    assert.deepEqual(results.map(({ status }) => status).sort(), [200, 409]);
+    const winner = results.findIndex(({ status }) => status === 200);
+    assert.equal(rowOf(sqlite, id).revision, 3);
+    assert.equal((await get(id, recipient)).data.page.events.at(-1).type, order[winner]);
+  }
+});
+
+test('accepts maximum-size create and action bodies with escaped characters', async (t) => {
+  const MAX = 8_640_000_000_000_000;
+  const text = (length) => '\u0001'.repeat(length);
+  let big = applyAction(
+    { ...demoPage(0), decision: text(80), evidence: text(280), owner: text(40), sender: text(40), id: 'i'.repeat(64), dueAt: MAX,
+      events: [{ type: 'sent', at: -MAX }] },
+    'recipient', 'read', '', MAX);
+  big = applyAction(big, 'recipient', 'held', text(180), MAX);
+  big = applyAction(big, 'sender', 'resolved', text(180), MAX);
+  for (let round = 0; round < 3; round += 1) {
+    big = applyAction(big, 'recipient', 'callback', text(180), MAX);
+    big = applyAction(big, 'sender', 'clarified', text(180), MAX);
+  }
+  big = applyAction(big, 'recipient', 'acknowledged', '', MAX);
+  const createBody = JSON.stringify({ snapshot: encodePage(big), role: 'sender' });
+  assert.equal(big.events.length, 11);
+  assert.ok(Buffer.byteLength(createBody) <= 20 * 1024);
+
+  const ctx = setup(t);
+  const created = await ctx.request(collection, { body: { snapshot: encodePage(big), role: 'recipient' } });
+  assert.equal(created.status, 201);
+  assert.deepEqual(created.data.page, big);
+  assert.equal(rowOf(ctx.sqlite, created.data.id).revision, 11);
+  assert.deepEqual((await ctx.get(created.data.id, created.data.token)).data.page, big);
+
+  const { id, sender, recipient } = await createRead(ctx);
+  const heldBody = JSON.stringify({ type: 'held', message: text(180), revision: 2 });
+  const resolvedBody = JSON.stringify({ type: 'resolved', message: text(180), revision: 3 });
+  assert.ok(Buffer.byteLength(heldBody) <= 4 * 1024 && Buffer.byteLength(resolvedBody) <= 4 * 1024);
+  assert.equal((await ctx.action(id, recipient, JSON.parse(heldBody))).status, 200);
+  assert.equal((await ctx.action(id, sender, JSON.parse(resolvedBody))).status, 200);
+});
+
+test('upgrades an existing version 1 live row when it is placed on hold', async (t) => {
+  const { sqlite, get, action } = setup(t);
+  const id = 'a'.repeat(32);
+  const [sender, recipient] = ['b'.repeat(64), 'c'.repeat(64)];
+  assert.equal(readPage.version, 1);
+  sqlite.prepare('INSERT INTO handoffs (id, sender_token_hash, recipient_token_hash, page_json, revision) VALUES (?, ?, ?, ?, ?)')
+    .run(id, digest(sender), digest(recipient), JSON.stringify(readPage), readPage.events.length);
+
+  assert.deepEqual((await get(id, recipient)).data, { page: readPage, role: 'recipient' });
+  const held = await action(id, recipient, { type: 'held', message: 'Blocked.', revision: 2 });
+  assert.equal(held.status, 200);
+  assert.equal(held.data.page.version, 2);
+  const row = rowOf(sqlite, id);
+  assert.equal(row.revision, 3);
+  assert.deepEqual(JSON.parse(row.page_json), held.data.page);
+  assert.deepEqual((await get(id, sender)).data.page, held.data.page);
 });

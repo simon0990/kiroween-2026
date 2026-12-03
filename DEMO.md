@@ -11,7 +11,8 @@ Target runtime is 2:30. Record in two desktop browser profiles. Show the profile
 | 0:47–1:14 | As Jordan, select **Mark as read**, then **Place on hold**. Enter the hold reason below and submit. Show that Maya is named as the next person to act. | “Jordan reads the page and discovers they can’t access the checkout error dashboard. Jordan places the handoff on hold and records the reason. The page stays open and shows that Maya needs to act next.” |
 | 1:14–1:42 | Show the hold reason appear in Maya’s original tab. Select **Resolve and request acknowledgment**, enter the resolution below, and submit. Show the page waiting for Jordan. | “Maya sees the hold in the tab she already has open. In this scenario, she restores dashboard access and records that in the handoff. Resolving the hold asks Jordan to acknowledge once they’re ready.” |
 | 1:42–2:08 | Show the resolution appear in Jordan’s existing invite tab. Select **Acknowledge** as Jordan. Show the completed handoff in Maya’s original tab. | “Jordan sees the resolution in the same invite tab and acknowledges the decision. Both browsers show that the handoff is complete. Maya can see who took ownership and when.” |
-| 2:08–2:30 | Show **Handoff activity** with the read, hold, resolution, and acknowledgment timestamps. End on the completed state. | “The activity shows when Jordan read the page and reported the blocker, when Maya resolved it, and when Jordan acknowledged. One invite carries that decision through the full shift change.” |
+| 2:08–2:20 | Show **Handoff activity** with the read, hold, resolution, and acknowledgment timestamps. | “One invite carries the decision through the shift change. The activity shows who acted at each step and when.” |
+| 2:20–2:30 | Show the Kiro requirements and the passing test result beside the completed handoff. | “I used Kiro Spec Mode to design this hold workflow and a Kiro hook to run the regression tests.” |
 
 ## Rehearsal and test route
 
@@ -49,4 +50,4 @@ Source code — https://github.com/simon0990/kiroween-2026
 
 ## Internal preparation
 
-The Devpost write-up describes Kiro's role in the hold and resolution flow and snapshot recovery. Use the [Kiro workspace evidence](.kiro/README.md) for any Kiro footage added to the recording.
+For the final shot, show the [hold requirements](.kiro/specs/blocked-handoff/requirements.md) and the passing `npm test` output. The [Kiro workspace evidence](.kiro/README.md) records the verified hook run and the earlier snapshot recovery work.

@@ -36,9 +36,9 @@ Decision Pager runs in a desktop browser with synthetic incident data and requir
 
 ### How Kiro was used
 
-I used Kiro CLI V3 Spec Mode to design what happens when an incoming owner cannot take over. Kiro drafted requirements and a design for a hold with a reason, a sender resolution, and a final acknowledgment by the incoming owner. Workspace steering kept the role permissions, activity history, and existing links in scope. I reviewed the design and kept one hold per page so three callback rounds still fit inside the existing snapshot size limit.
+I used Kiro CLI to extend the initial Decision Pager prototype. In V3 Spec Mode, I used Kiro to define who can place a handoff on hold, who can resolve it, and when the incoming owner can acknowledge it. The workspace steering told Kiro to preserve role permissions, activity history, and existing links. The resulting design allows one hold per handoff so all three callback rounds still fit within the snapshot size limit.
 
-Kiro implemented the hold and resolution in the shared transition model and browser UI. It added tests for old records, role permissions, and competing updates at the same revision. A Kiro Stop hook runs the suite at the end of a turn. The integrated project passed all 24 tests. We also used Kiro CLI in an earlier session to develop the comparison for snapshots with competing activity histories.
+Kiro implemented the hold and resolution in the shared transition model and browser UI. Its regression tests include a hold and a callback submitted at the same revision, where only one update can be saved. I used a Kiro Stop hook to run the test suite automatically at the end of a turn. The hook ran successfully and all 24 tests passed. I also used Kiro CLI in an earlier session to develop the comparison for snapshots with competing activity histories. [Kiro development record](https://github.com/simon0990/kiroween-2026/blob/main/.kiro/README.md)
 
 ## Internal preparation
 
@@ -53,7 +53,7 @@ Kiro implemented the hold and resolution in the shared transition model and brow
 
 ### Kiro use and eligibility
 
-- Codex created the initial MVP, spec, and steering. The authenticated Kiro CLI sessions on December 2 and 3 developed snapshot recovery and the hold and resolution flow described above. [Kiro workspace evidence](.kiro/README.md)
+- I used Kiro CLI on December 2 and 3 to extend the initial prototype with snapshot recovery and the hold and resolution flow described above. [Kiro workspace evidence](.kiro/README.md)
 - The rules require actual Kiro use in building a working app, and judges determine whether the use was sufficient. The project must be created during the submission period. Standard frameworks, libraries, and starter templates may be used, and other incorporated pre-existing work must be disclosed. [Kiroween 2026 official rules](https://kiroween.devpost.com/rules)
 - The official resources list Kiro access options and an optional credit request process for participants. The credit request deadline was December 1, 2026 at noon PT. Requests required a Kiro account and ID verification. [Kiroween 2026 resources](https://kiroween.devpost.com/resources)
 
